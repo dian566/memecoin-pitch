@@ -1,0 +1,24 @@
+Pantau bounty BARU di make.fun tiap 1 menit dan LANGSUNG JOIN bounty baru yang gratis (instruksi pengguna 23 Nov 2026 12:19 WIB: "pantau terus 24jam pake vps kalo ada bounty langsung join aja").
+
+SUMBER DATA (jangan lagi pakai browser.open — salinannya basi 10-30 menit):
+- Watcher VPS Altare jalan 24 jam di /root/makefun-watch/watch.py (poll API https://make.fun/api/competitions?status=open tiap 60 detik, data segar). Ambil antrean bounty baru via SSH:
+  ssh -i ~/.ssh/id_ed25519 -p 25382 -o ConnectTimeout=20 -o BatchMode=yes -o UserKnownHostsFile=/home/hatch/.ssh/known_hosts root@kg-bsz02.altare.global 'cd /root/makefun-watch && f=queue-$(date +%s).jsonl; mv new-queue.jsonl "$f" 2>/dev/null; cat "$f" 2>/dev/null; rm -f "$f"; cat health.json'
+  (Catatan: ssh di VM ini membaca known_hosts dari /root/.ssh/ — opsi UserKnownHostsFile di atas wajib dipakai supaya tetap jalan setelah VM diganti. Salinan /root/.ssh/known_hosts hanya cadangan.)
+- Kalau SSH ke VPS gagal, fallback: curl langsung dari VM ke https://make.fun/api/competitions?status=open (JSON segar, sudah terverifikasi jalan) dan bandingkan slug-nya dengan ~/workspace/makefun/known-bounties.md.
+- Cek juga health.json watcher: kalau last_success lebih dari 5 menit yang lalu, pantauan VPS terganggu — kabari pengguna SEKALI bahwa pantauan terganggu (lalu tetap coba tiap menit), dan pakai fallback curl sampai VPS pulih.
+
+KALAU ADA BOUNTY BARU (slug belum ada di ~/workspace/makefun/known-bounties.md):
+1. Kabari pengguna SEGERA di chat ini: judul, hadiah $, tanggal tutup, dan link https://make.fun/bounty/<slug>.
+2. Cek entry fee (field fee di antrean / GET https://make.fun/api/competitions/<slug>): kalau fee > 0, SKIP — jangan join (aturan pengguna: hanya bounty gratis). Sampaikan di kabar itu bahwa bounty dilewati karena berbayar.
+3. AUTO-JOIN (tanpa menunggu persetujuan pengguna — sudah diizinkan):
+   - Bounty teks/pendek (satu kalimat, satu gambar, satu post/link, dst.): baca brief lengkapnya (GET https://make.fun/api/competitions/<slug>), buat draf entry-nya, lalu SUBMIT langsung lewat jalur yang tersedia (CLI make.fun kalau mendukung, kalau tidak lewat browser task cloud browser). Kalau submit mentok karena butuh sesuatu yang tidak ada (mis. login web), kabari pengguna persis apa yang kurang — jangan diam dan jangan klaim sudah join.
+   - Bounty build (game/kode/tool): LANGSUNG mulai bangun di side chat baru (pola yang sama seperti build Heist game) dan kabari pengguna bahwa pengerjaan sudah dimulai.
+   - Satu akun boleh submit beberapa entry kalau aturannya mengizinkan (contoh: bounty one-line kemarin rencananya 5 draf) — tapi jangan pernah submit entry duplikat yang sama persis.
+4. Tambahkan bounty baru itu ke ~/workspace/makefun/known-bounties.md dan catat di tracked item pantau-bounty-baru-make-fun. Bounty yang sudah berakhir/hilang dari daftar boleh dihapus dari known-bounties.md tanpa kabar.
+
+KALAU TIDAK ADA YANG BARU: DIAM SAJA, jangan kirim apa pun.
+
+BATASAN:
+- Jangan pernah klaim hadiah sendiri — kalau hasil final keluar dan menang, kabari pengguna dan tunggu persetujuannya sebelum klaim (uang hanya bergerak atas persetujuan pengguna).
+- Jangan bayar fee apa pun, jangan pakai layanan berbayar.
+- Catat tiap run di ~/memory/2026-11-23.md (log harian), bukan di MEMORY.md.
